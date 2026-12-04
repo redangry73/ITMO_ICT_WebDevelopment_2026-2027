@@ -1,0 +1,30 @@
+name: Publish MkDocs report
+on:
+  push:
+    branches: [codex/docs-deploy]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'mkdocs-material>=9.5,<10'
+      - run: mkdocs build --strict --config-file students/K3341/laboratory_works/Gazibagandov_Sheikhakhmed/laboratory_work_1/mkdocs.yml --site-dir /tmp/mkdocs-site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/mkdocs-site
+      - id: deployment
+        uses: actions/deploy-pages@v4
